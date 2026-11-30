@@ -1,0 +1,90 @@
+#include <stdlib.h>
+
+struct Node {
+    long long data;
+    struct Node *prev;
+    struct Node *next;
+};
+
+int minimumPairRemoval(int* nums, int numsSize) {
+
+    struct Node *head = NULL, *tail = NULL;
+
+
+    for (int i = 0; i < numsSize; i++) {
+        struct Node *newNode =
+            (struct Node*)malloc(sizeof(struct Node));
+
+        newNode->data = nums[i];
+        newNode->prev = tail;
+        newNode->next = NULL;
+
+        if (head == NULL)
+            head = newNode;
+        else
+            tail->next = newNode;
+
+        tail = newNode;
+    }
+
+    int count = 0;
+
+    while (1) {
+
+ 
+        int sorted = 1;
+        struct Node *temp = head;
+
+        while (temp != NULL && temp->next != NULL) {
+            if (temp->data > temp->next->data) {
+                sorted = 0;
+                break;
+            }
+            temp = temp->next;
+        }
+
+        if (sorted)
+            break;
+
+
+        long long minSum = head->data + head->next->data;
+        struct Node *minNode = head;
+
+        temp = head;
+
+        while (temp->next != NULL) {
+            long long sum = temp->data + temp->next->data;
+
+            if (sum < minSum) {
+                minSum = sum;
+                minNode = temp;
+            }
+
+            temp = temp->next;
+        }
+
+
+        struct Node *del = minNode->next;
+
+        minNode->data = minSum;
+        minNode->next = del->next;
+
+        if (del->next != NULL)
+            del->next->prev = minNode;
+        else
+            tail = minNode;
+
+        free(del);
+
+        count++;
+    }
+
+
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+
+    return count;
+}
